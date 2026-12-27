@@ -74,3 +74,5 @@ mvn test                       # 有网环境
 
 - `docs/schema.sql` 建表+种子
 - `docs/设计说明.md` 工艺/状态机/追溯/事件契约/成本口径
+
+> 五系统联调脚本与报告见 [integration-test/](integration-test/README.md)（2026-12-27 全链实跑归档）。

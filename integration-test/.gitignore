@@ -1,0 +1,10 @@
+# 联调运行产物，不入仓库
+logs/
+db/
+run/
+tools/
+e2e/e2e-state*.json
+e2e/e2e-log.json
+__pycache__/
+*.mv.db
+*.pid
