@@ -1,0 +1,15 @@
+{
+  "name": "中央厨房 MES",
+  "short_name": "MES",
+  "description": "中央厨房生产执行：计划、车间工单、质检与批次追溯",
+  "lang": "zh-CN",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d2b4c",
+  "theme_color": "#0b5cad",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

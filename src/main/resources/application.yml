@@ -1,0 +1,57 @@
+# 中央厨房 MES 配置。密钥全部走环境变量，缺省只给非敏感项（端口/开关/费率）。
+server:
+  # 8084：订货 8080 / ERP 8081 / 财务 8082 / 门户 8083，五系统同机联调不冲突
+  port: ${MES_PORT:8084}
+spring:
+  application:
+    name: sky-mes
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: ${MES_DB_URL:jdbc:oracle:thin:@localhost:1521/FREEPDB1}
+    username: ${MES_DB_USERNAME:sky_mes}
+    password: ${MES_DB_PASSWORD:}
+    type: com.alibaba.druid.pool.DruidDataSource
+  kafka:
+    bootstrap-servers: ${MES_KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: sky-mes
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    producer:
+      acks: all
+mybatis:
+  # 注解式 Mapper（MesMapper），无 XML；map-underscore 保留与 ERP 一致口径
+  type-aliases-package: com.sky.mes.entity
+  configuration:
+    map-underscore-to-camel-case: true
+pagehelper:
+  helper-dialect: oracle
+  reasonable: true
+sky:
+  mes:
+    jwt:
+      # 必须环境变量注入长随机串；为空启动报错，防默认密钥裸奔
+      secret: ${MES_JWT_SECRET:}
+      ttl-millis: ${MES_JWT_TTL_MILLIS:7200000}
+    oidc:
+      # 集团统一登录（Keycloak realm sky-group）：默认关，关时只认本地 JWT；
+      # 开启后本地账密与统一登录并行，有效角色=本地∩令牌，未建档拒绝。
+      enabled: ${MES_OIDC_ENABLED:${OIDC_ENABLED:false}}
+      issuer-uri: ${MES_OIDC_ISSUER_URI:${OIDC_ISSUER_URI:}}
+      jwks-uri: ${MES_OIDC_JWKS_URI:${OIDC_JWKS_URI:}}
+      client-id: ${MES_OIDC_CLIENT_ID:${OIDC_CLIENT_ID:mes}}
+      audience: ${MES_OIDC_AUDIENCE:${OIDC_AUDIENCE:}}
+    kafka:
+      # 默认关：无 Kafka 也能启动演示（/api/integration/simulate 走同一处理链，Outbox 只落库）
+      enabled: ${MES_KAFKA_ENABLED:false}
+      recipe-topic: ${MES_RECIPE_TOPIC:recipe-events}
+      requisition-topic: ${MES_REQUISITION_TOPIC:requisition-events}
+      production-topic: ${MES_PRODUCTION_TOPIC:production-events}
+    cost:
+      # 人工费率（元/小时）与制造费用分摊率（元/件）：工单实际成本口径，见设计说明
+      labor-rate-per-hour: ${MES_LABOR_RATE:35}
+      overhead-per-unit: ${MES_OVERHEAD_PER_UNIT:0.5}
+    admin-bootstrap:
+      # 首次启动初始化管理员：仅库中无 ADMIN 且两变量都设置时创建
+      username: ${MES_ADMIN_USERNAME:}
+      password: ${MES_ADMIN_PASSWORD:}
