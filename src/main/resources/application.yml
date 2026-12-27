@@ -17,6 +17,10 @@ spring:
       group-id: sky-mes
       auto-offset-reset: earliest
       enable-auto-commit: false
+      max-poll-records: 50
+    listener:
+      # 八系统统一口径：手动 ack，处理/登记异常队列后才确认
+      ack-mode: manual
     producer:
       acks: all
 mybatis:

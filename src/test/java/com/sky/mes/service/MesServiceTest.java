@@ -124,6 +124,24 @@ class MesServiceTest {
         assertEquals(0, new BigDecimal("727.50").compareTo(R.bd0(done, "actualCost")));
         // 事件：WORK_ORDER_COMPLETED + MATERIAL_CONSUMED 落 Outbox
         assertEquals(2, db.get("Outbox").size());
+        // 完工事件原文 WMS 可消费：顶层契约字段 + 物料/批次/数量/保质期/仓库/items
+        com.alibaba.fastjson.JSONObject completed = com.alibaba.fastjson.JSON.parseObject(
+                String.valueOf(db.get("Outbox").get(0).get("payloadJson")));
+        assertEquals("WORK_ORDER_COMPLETED", completed.getString("eventType"));
+        assertEquals(1, completed.getIntValue("contractVersion"));
+        assertTrue(completed.containsKey("aggregateId"));
+        assertTrue(completed.containsKey("aggregateVersion"));
+        com.alibaba.fastjson.JSONObject completedBody = completed.getJSONObject("payload");
+        assertEquals("SEMI-SAUCE-001", completedBody.getString("skuCode"));
+        assertEquals("SEMI-SAUCE-001", completedBody.getString("materialCode"));
+        assertEquals(R.str(done, "batchNo"), completedBody.getString("batchNo"));
+        assertEquals(0, new BigDecimal("95").compareTo(completedBody.getBigDecimal("qty")));
+        assertNotNull(completedBody.getString("expiryDate"));
+        assertTrue(completedBody.getIntValue("shelfLifeDays") > 0);
+        assertEquals("WH-CENTRAL", completedBody.getString("warehouseCode"));
+        assertEquals(1, completedBody.getJSONArray("items").size());
+        assertEquals("SEMI-SAUCE-001",
+                completedBody.getJSONArray("items").getJSONObject(0).getString("skuCode"));
 
         // 追溯：批次 -> 原料谱系；召回：原料批次 -> 受影响半成品
         String batchNo = R.str(done, "batchNo");
@@ -219,6 +237,31 @@ class MesServiceTest {
                         case "deliveriesByBatch": return findAll("Delivery", "batchNo", args[0]);
                         case "eventLogByEventId": return findOne("EventLog", "eventId", args[0]);
                         case "pendingOutbox": return findAll("Outbox", "status", "PENDING");
+                        case "demandsByRequisition":
+                            return findAll("Demand", "requisitionNumber", args[0]);
+                        case "exceptionByEventId": {
+                            List<Map<String, Object>> rows =
+                                    findAll("ExceptionRow", "eventId", args[0]);
+                            return rows.isEmpty() ? null : rows.get(rows.size() - 1);
+                        }
+                        case "dueExceptions": {
+                            List<Map<String, Object>> out = new ArrayList<>();
+                            for (Map<String, Object> r : table("ExceptionRow")) {
+                                if ("OPEN".equals(r.get("status"))) out.add(copy(r));
+                            }
+                            return out;
+                        }
+                        case "dueOutbox": return findAll("Outbox", "status", "PENDING");
+                        case "countOutboxByStatus":
+                            return findAll("Outbox", "status", args[0]).size();
+                        case "countExceptionByStatus":
+                            return findAll("ExceptionRow", "status", args[0]).size();
+                        case "replayOutbox": {
+                            Map<String, Object> row = findOne("Outbox", "eventId", args[0]);
+                            if (row == null || !"DEAD".equals(row.get("status"))) return 0;
+                            row.put("status", "PENDING"); row.put("attempts", 0);
+                            replace("Outbox", row); return 1;
+                        }
                         case "countPendingPlans": case "countActiveWorkOrders": case "countQualityPending":
                         case "countCcpAlarms": case "countEquipmentDue": return 0;
                         case "todayOutput": case "totalGood": case "totalDefectLoss": return BigDecimal.ZERO;

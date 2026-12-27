@@ -44,6 +44,14 @@ public class ReportService {
         if (u.isAdmin() || u.hasRole("OPERATOR") || u.hasRole("PRODUCTION_MANAGER") || u.hasRole("READONLY")) {
             add(items, "设备保养到期", mapper.countEquipmentDue(), "/master/equipment");
         }
+        // 集成健康待办：异常队列与 Outbox 死信需人工关注（自动重试/重放入口在集成页）
+        if (u.isAdmin() || u.hasRole("PRODUCTION_MANAGER") || u.hasRole("READONLY")) {
+            add(items, "集成异常待处理",
+                    mapper.countExceptionByStatus("OPEN")
+                            + mapper.countExceptionByStatus("DEAD"), "/integration");
+            add(items, "事件死信待重放", mapper.countOutboxByStatus("DEAD"), "/integration");
+            add(items, "事件积压待发送", mapper.countOutboxByStatus("PENDING"), "/integration");
+        }
         int total = 0;
         for (Map<String, Object> i : items) total += R.int0(i, "count");
         return R.of("system", "mes", "total", total, "items", items);

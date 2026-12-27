@@ -121,6 +121,7 @@ CREATE TABLE mes_demand (
     store_code VARCHAR2(128),
     store_name VARCHAR2(128),
     demand_date DATE,
+    requisition_number VARCHAR2(128),
     source_event_id VARCHAR2(128),
     status VARCHAR2(128),
     CONSTRAINT pk_mes_demand PRIMARY KEY (id)
@@ -314,6 +315,8 @@ CREATE TABLE mes_outbox (
     payload_json VARCHAR2(4000),
     status VARCHAR2(128),
     attempts NUMBER(18,4),
+    next_attempt_at TIMESTAMP,
+    last_error VARCHAR2(1000),
     created_at TIMESTAMP,
     sent_at TIMESTAMP,
     CONSTRAINT pk_mes_outbox PRIMARY KEY (id),
@@ -341,6 +344,7 @@ CREATE TABLE mes_exception (
     error_message VARCHAR2(1000),
     status VARCHAR2(128),
     retry_count NUMBER(18,4),
+    next_retry_at TIMESTAMP,
     created_at TIMESTAMP,
     updated_at TIMESTAMP,
     CONSTRAINT pk_mes_exception PRIMARY KEY (id)
@@ -390,7 +394,7 @@ INSERT INTO mes_process_step VALUES (74,61,4,'灌装',30,NULL,NULL,NULL,'趁热�
 INSERT INTO mes_process_step VALUES (75,61,5,'冷却',40,'TEMPERATURE',0,10,'冷却至中心温度10℃以下再入冷库',NULL,NULL,'WS-03');
 
 -- ===== 种子：需求/计划/工单/批次谱系样本（含配送门店 SH001） =====
-INSERT INTO mes_demand VALUES (81,'SEMI-SAUCE-001','中央厨房秘制酱料',200,'kg','SH001','一号门店',TRUNC(SYSDATE)+1,'seed-demand-1','OPEN');
+INSERT INTO mes_demand VALUES (81,'SEMI-SAUCE-001','中央厨房秘制酱料',200,'kg','SH001','一号门店',TRUNC(SYSDATE)+1,'REQ-SEED-001','seed-demand-1','OPEN');
 INSERT INTO mes_plan VALUES (91,'PLN-SEED-001','SEMI-SAUCE-001','中央厨房秘制酱料',100,'kg',TRUNC(SYSDATE)-1,'BSEED-SEMI-SAUCE-001',TRUNC(SYSDATE)+6,'LINE-01','RELEASED',0.2,0,'[{"source":"REQUISITION","storeCode":"SH001","qty":100}]',0,0,0);
 INSERT INTO mes_work_order (id,work_order_no,plan_id,product_code,product_name,planned_qty,unit,production_date,batch_no,expiry_date,line_code,shift_code,team_name,status,good_qty,defect_qty,loss_qty,standard_cost,actual_cost,material_cost,labor_cost,overhead_cost,labor_hours,labor_rate,version,completed_at)
 VALUES (101,'WO-SEED-001',91,'SEMI-SAUCE-001','中央厨房秘制酱料',100,'kg',TRUNC(SYSDATE)-1,'BSEED-SEMI-SAUCE-001-01',TRUNC(SYSDATE)+6,'LINE-01','SHIFT-A','酱料一班','COMPLETED',95,3,2,800,727.5,330,350,47.5,10,35,5,SYSTIMESTAMP-1);

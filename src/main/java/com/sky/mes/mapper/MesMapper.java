@@ -89,13 +89,13 @@ public interface MesMapper {
     @Update("UPDATE mes_semi_product SET product_code=#{m.productCode}, product_name=#{m.productName}, item_code=#{m.itemCode}, unit=#{m.unit}, status=#{m.status}, recipe_version=#{m.recipeVersion} WHERE id=#{m.id}")
     int updateSemiProduct(@Param("m") Map<String, Object> m);
 
-    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand ORDER BY id")
+    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", requisition_number AS \"requisitionNumber\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand ORDER BY id")
     List<Map<String, Object>> listDemand();
-    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand WHERE id=#{id}")
+    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", requisition_number AS \"requisitionNumber\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand WHERE id=#{id}")
     Map<String, Object> demandById(@Param("id") long id);
-    @Insert("INSERT INTO mes_demand (id, product_code, product_name, qty, unit, store_code, store_name, demand_date, source_event_id, status) VALUES (#{m.id}, #{m.productCode}, #{m.productName}, #{m.qty}, #{m.unit}, #{m.storeCode}, #{m.storeName}, TO_DATE(#{m.demandDate},'YYYY-MM-DD'), #{m.sourceEventId}, #{m.status})")
+    @Insert("INSERT INTO mes_demand (id, product_code, product_name, qty, unit, store_code, store_name, demand_date, requisition_number, source_event_id, status) VALUES (#{m.id}, #{m.productCode}, #{m.productName}, #{m.qty}, #{m.unit}, #{m.storeCode}, #{m.storeName}, TO_DATE(#{m.demandDate},'YYYY-MM-DD'), #{m.requisitionNumber}, #{m.sourceEventId}, #{m.status})")
     int insertDemand(@Param("m") Map<String, Object> m);
-    @Update("UPDATE mes_demand SET product_code=#{m.productCode}, product_name=#{m.productName}, qty=#{m.qty}, unit=#{m.unit}, store_code=#{m.storeCode}, store_name=#{m.storeName}, demand_date=TO_DATE(#{m.demandDate},'YYYY-MM-DD'), source_event_id=#{m.sourceEventId}, status=#{m.status} WHERE id=#{m.id}")
+    @Update("UPDATE mes_demand SET product_code=#{m.productCode}, product_name=#{m.productName}, qty=#{m.qty}, unit=#{m.unit}, store_code=#{m.storeCode}, store_name=#{m.storeName}, demand_date=TO_DATE(#{m.demandDate},'YYYY-MM-DD'), requisition_number=#{m.requisitionNumber}, source_event_id=#{m.sourceEventId}, status=#{m.status} WHERE id=#{m.id}")
     int updateDemand(@Param("m") Map<String, Object> m);
 
     @Select("SELECT id AS \"id\", plan_no AS \"planNo\", product_code AS \"productCode\", product_name AS \"productName\", planned_qty AS \"plannedQty\", unit AS \"unit\", TO_CHAR(production_date,'YYYY-MM-DD') AS \"productionDate\", batch_no AS \"batchNo\", TO_CHAR(expiry_date,'YYYY-MM-DD') AS \"expiryDate\", line_code AS \"lineCode\", status AS \"status\", load_rate AS \"loadRate\", overloaded AS \"overloaded\", demand_sources_json AS \"demandSourcesJson\", safety_stock_qty AS \"safetyStockQty\", forecast_qty AS \"forecastQty\", version AS \"version\" FROM mes_plan ORDER BY id")
@@ -188,13 +188,13 @@ public interface MesMapper {
     @Update("UPDATE mes_ccp_alarm SET work_order_id=#{m.workOrderId}, operation_id=#{m.operationId}, step_name=#{m.stepName}, ccp_type=#{m.ccpType}, ccp_value=#{m.ccpValue}, ccp_min=#{m.ccpMin}, ccp_max=#{m.ccpMax}, status=#{m.status}, created_at=TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS') WHERE id=#{m.id}")
     int updateCcpAlarm(@Param("m") Map<String, Object> m);
 
-    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox ORDER BY id")
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(next_attempt_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextAttemptAt\", last_error AS \"lastError\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox ORDER BY id")
     List<Map<String, Object>> listOutbox();
-    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox WHERE id=#{id}")
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(next_attempt_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextAttemptAt\", last_error AS \"lastError\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox WHERE id=#{id}")
     Map<String, Object> outboxById(@Param("id") long id);
-    @Insert("INSERT INTO mes_outbox (id, event_id, topic, event_type, aggregate_id, payload_json, status, attempts, created_at, sent_at) VALUES (#{m.id}, #{m.eventId}, #{m.topic}, #{m.eventType}, #{m.aggregateId}, #{m.payloadJson}, #{m.status}, #{m.attempts}, TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP(#{m.sentAt},'YYYY-MM-DD HH24:MI:SS'))")
+    @Insert("INSERT INTO mes_outbox (id, event_id, topic, event_type, aggregate_id, payload_json, status, attempts, next_attempt_at, last_error, created_at, sent_at) VALUES (#{m.id}, #{m.eventId}, #{m.topic}, #{m.eventType}, #{m.aggregateId}, #{m.payloadJson}, #{m.status}, #{m.attempts}, TO_TIMESTAMP(#{m.nextAttemptAt},'YYYY-MM-DD HH24:MI:SS'), #{m.lastError}, TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP(#{m.sentAt},'YYYY-MM-DD HH24:MI:SS'))")
     int insertOutbox(@Param("m") Map<String, Object> m);
-    @Update("UPDATE mes_outbox SET event_id=#{m.eventId}, topic=#{m.topic}, event_type=#{m.eventType}, aggregate_id=#{m.aggregateId}, payload_json=#{m.payloadJson}, status=#{m.status}, attempts=#{m.attempts}, created_at=TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), sent_at=TO_TIMESTAMP(#{m.sentAt},'YYYY-MM-DD HH24:MI:SS') WHERE id=#{m.id}")
+    @Update("UPDATE mes_outbox SET event_id=#{m.eventId}, topic=#{m.topic}, event_type=#{m.eventType}, aggregate_id=#{m.aggregateId}, payload_json=#{m.payloadJson}, status=#{m.status}, attempts=#{m.attempts}, next_attempt_at=TO_TIMESTAMP(#{m.nextAttemptAt},'YYYY-MM-DD HH24:MI:SS'), last_error=#{m.lastError}, created_at=TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), sent_at=TO_TIMESTAMP(#{m.sentAt},'YYYY-MM-DD HH24:MI:SS') WHERE id=#{m.id}")
     int updateOutbox(@Param("m") Map<String, Object> m);
 
     @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", status AS \"status\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\" FROM mes_event_log ORDER BY id")
@@ -206,13 +206,13 @@ public interface MesMapper {
     @Update("UPDATE mes_event_log SET event_id=#{m.eventId}, topic=#{m.topic}, event_type=#{m.eventType}, payload_json=#{m.payloadJson}, status=#{m.status}, created_at=TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS') WHERE id=#{m.id}")
     int updateEventLog(@Param("m") Map<String, Object> m);
 
-    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", error_message AS \"errorMessage\", status AS \"status\", retry_count AS \"retryCount\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(updated_at,'YYYY-MM-DD HH24:MI:SS') AS \"updatedAt\" FROM mes_exception ORDER BY id")
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", error_message AS \"errorMessage\", status AS \"status\", retry_count AS \"retryCount\", TO_CHAR(next_retry_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextRetryAt\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(updated_at,'YYYY-MM-DD HH24:MI:SS') AS \"updatedAt\" FROM mes_exception ORDER BY id")
     List<Map<String, Object>> listExceptionRow();
-    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", error_message AS \"errorMessage\", status AS \"status\", retry_count AS \"retryCount\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(updated_at,'YYYY-MM-DD HH24:MI:SS') AS \"updatedAt\" FROM mes_exception WHERE id=#{id}")
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", error_message AS \"errorMessage\", status AS \"status\", retry_count AS \"retryCount\", TO_CHAR(next_retry_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextRetryAt\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(updated_at,'YYYY-MM-DD HH24:MI:SS') AS \"updatedAt\" FROM mes_exception WHERE id=#{id}")
     Map<String, Object> exceptionRowById(@Param("id") long id);
-    @Insert("INSERT INTO mes_exception (id, event_id, topic, event_type, payload_json, error_message, status, retry_count, created_at, updated_at) VALUES (#{m.id}, #{m.eventId}, #{m.topic}, #{m.eventType}, #{m.payloadJson}, #{m.errorMessage}, #{m.status}, #{m.retryCount}, TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP(#{m.updatedAt},'YYYY-MM-DD HH24:MI:SS'))")
+    @Insert("INSERT INTO mes_exception (id, event_id, topic, event_type, payload_json, error_message, status, retry_count, next_retry_at, created_at, updated_at) VALUES (#{m.id}, #{m.eventId}, #{m.topic}, #{m.eventType}, #{m.payloadJson}, #{m.errorMessage}, #{m.status}, #{m.retryCount}, TO_TIMESTAMP(#{m.nextRetryAt},'YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), TO_TIMESTAMP(#{m.updatedAt},'YYYY-MM-DD HH24:MI:SS'))")
     int insertExceptionRow(@Param("m") Map<String, Object> m);
-    @Update("UPDATE mes_exception SET event_id=#{m.eventId}, topic=#{m.topic}, event_type=#{m.eventType}, payload_json=#{m.payloadJson}, error_message=#{m.errorMessage}, status=#{m.status}, retry_count=#{m.retryCount}, created_at=TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), updated_at=TO_TIMESTAMP(#{m.updatedAt},'YYYY-MM-DD HH24:MI:SS') WHERE id=#{m.id}")
+    @Update("UPDATE mes_exception SET event_id=#{m.eventId}, topic=#{m.topic}, event_type=#{m.eventType}, payload_json=#{m.payloadJson}, error_message=#{m.errorMessage}, status=#{m.status}, retry_count=#{m.retryCount}, next_retry_at=TO_TIMESTAMP(#{m.nextRetryAt},'YYYY-MM-DD HH24:MI:SS'), created_at=TO_TIMESTAMP(#{m.createdAt},'YYYY-MM-DD HH24:MI:SS'), updated_at=TO_TIMESTAMP(#{m.updatedAt},'YYYY-MM-DD HH24:MI:SS') WHERE id=#{m.id}")
     int updateExceptionRow(@Param("m") Map<String, Object> m);
 
     // ===== 专用查询 =====
@@ -236,7 +236,7 @@ public interface MesMapper {
     @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", item_code AS \"itemCode\", unit AS \"unit\", status AS \"status\", recipe_version AS \"recipeVersion\" FROM mes_semi_product WHERE product_code=#{productCode}")
     Map<String, Object> semiByCode(@Param("productCode") String productCode);
 
-    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand WHERE status='OPEN' ORDER BY id")
+    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", requisition_number AS \"requisitionNumber\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand WHERE status='OPEN' ORDER BY id")
     List<Map<String, Object>> openDemands();
 
     @Select("SELECT id AS \"id\", code AS \"code\", name AS \"name\", workshop AS \"workshop\", daily_capacity AS \"dailyCapacity\", max_batch_qty AS \"maxBatchQty\", status AS \"status\" FROM mes_line WHERE code=#{code}")
@@ -269,8 +269,36 @@ public interface MesMapper {
     @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", status AS \"status\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\" FROM mes_event_log WHERE event_id=#{eventId}")
     Map<String, Object> eventLogByEventId(@Param("eventId") String eventId);
 
-    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox WHERE status='PENDING' ORDER BY id")
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(next_attempt_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextAttemptAt\", last_error AS \"lastError\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox WHERE status='PENDING' ORDER BY id")
     List<Map<String, Object>> pendingOutbox();
+
+    /** 按订货单号查需求行（取消冲减定位，OPEN/PLANNED 都返回由服务层区分）。 */
+    @Select("SELECT id AS \"id\", product_code AS \"productCode\", product_name AS \"productName\", qty AS \"qty\", unit AS \"unit\", store_code AS \"storeCode\", store_name AS \"storeName\", TO_CHAR(demand_date,'YYYY-MM-DD') AS \"demandDate\", requisition_number AS \"requisitionNumber\", source_event_id AS \"sourceEventId\", status AS \"status\" FROM mes_demand WHERE requisition_number=#{requisitionNumber} ORDER BY id")
+    List<Map<String, Object>> demandsByRequisition(@Param("requisitionNumber") String requisitionNumber);
+
+    /** 按 eventId 查异常行（同事件异常更新退避，不堆重复行）。 */
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", error_message AS \"errorMessage\", status AS \"status\", retry_count AS \"retryCount\", TO_CHAR(next_retry_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextRetryAt\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(updated_at,'YYYY-MM-DD HH24:MI:SS') AS \"updatedAt\" FROM mes_exception WHERE event_id=#{eventId} ORDER BY id DESC FETCH FIRST 1 ROWS ONLY")
+    Map<String, Object> exceptionByEventId(@Param("eventId") String eventId);
+
+    /** 到期自动重试异常（OPEN 且 next_retry_at 已到，批量上限由调用方封顶）。 */
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", payload_json AS \"payloadJson\", error_message AS \"errorMessage\", status AS \"status\", retry_count AS \"retryCount\", TO_CHAR(next_retry_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextRetryAt\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(updated_at,'YYYY-MM-DD HH24:MI:SS') AS \"updatedAt\" FROM mes_exception WHERE status='OPEN' AND (next_retry_at IS NULL OR next_retry_at <= TO_TIMESTAMP(#{now},'YYYY-MM-DD HH24:MI:SS')) ORDER BY id FETCH FIRST #{limit} ROWS ONLY")
+    List<Map<String, Object>> dueExceptions(@Param("now") String now, @Param("limit") int limit);
+
+    /** 到期可发 Outbox（PENDING 且退避已到，批量上限由调用方封顶）。 */
+    @Select("SELECT id AS \"id\", event_id AS \"eventId\", topic AS \"topic\", event_type AS \"eventType\", aggregate_id AS \"aggregateId\", payload_json AS \"payloadJson\", status AS \"status\", attempts AS \"attempts\", TO_CHAR(next_attempt_at,'YYYY-MM-DD HH24:MI:SS') AS \"nextAttemptAt\", last_error AS \"lastError\", TO_CHAR(created_at,'YYYY-MM-DD HH24:MI:SS') AS \"createdAt\", TO_CHAR(sent_at,'YYYY-MM-DD HH24:MI:SS') AS \"sentAt\" FROM mes_outbox WHERE status='PENDING' AND (next_attempt_at IS NULL OR next_attempt_at <= TO_TIMESTAMP(#{now},'YYYY-MM-DD HH24:MI:SS')) ORDER BY id FETCH FIRST #{limit} ROWS ONLY")
+    List<Map<String, Object>> dueOutbox(@Param("now") String now, @Param("limit") int limit);
+
+    /** Outbox 按状态计数（积压/死信健康暴露）。 */
+    @Select("SELECT COUNT(*) FROM mes_outbox WHERE status=#{status}")
+    int countOutboxByStatus(@Param("status") String status);
+
+    /** 异常按状态计数（OPEN/DEAD 健康与待办暴露）。 */
+    @Select("SELECT COUNT(*) FROM mes_exception WHERE status=#{status}")
+    int countExceptionByStatus(@Param("status") String status);
+
+    /** 死信重放：DEAD 改回 PENDING 清零尝试，eventId/payload 不变。 */
+    @Update("UPDATE mes_outbox SET status='PENDING', attempts=0, next_attempt_at=TO_TIMESTAMP(#{now},'YYYY-MM-DD HH24:MI:SS'), last_error=NULL WHERE event_id=#{eventId} AND status='DEAD'")
+    int replayOutbox(@Param("eventId") String eventId, @Param("now") String now);
 
     @Select("SELECT COUNT(*) FROM mes_plan WHERE status IN ('DRAFT','APPROVED')")
     int countPendingPlans();

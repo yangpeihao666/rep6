@@ -224,22 +224,54 @@ public class WorkOrderService {
                     "quantity", R.bd0(f, "actualQty").toPlainString(),
                     "actualQty", R.bd0(f, "actualQty"), "unit", R.str(f, "unit"), "unitCost", R.bd0(f, "unitCost")));
         }
-        outbox.publish("WORK_ORDER_COMPLETED", String.valueOf(id), R.of(
+        // WMS 可消费口径：物料编码 skuCode/materialCode 与 productCode 同值，
+        // 批次/数量 qty/保质期 expiryDate+shelfLifeDays/仓库 warehouseCode 齐全，
+        // items 单行入库明细供 WMS 按行建入库单；aggregateId=工单号、版本=工单 version
+        long shelfLifeDays = shelfLifeDays(wo);
+        Map<String, Object> inboundItem = R.of(
+                "skuCode", R.str(wo, "productCode"), "materialCode", R.str(wo, "productCode"),
+                "productCode", R.str(wo, "productCode"), "productName", R.str(wo, "productName"),
+                "batchNo", R.str(wo, "batchNo"), "qty", good,
+                "quantity", good.toPlainString(), "unit", R.str(wo, "unit"),
+                "productionDate", R.str(wo, "productionDate"),
+                "expiryDate", R.str(wo, "expiryDate"), "shelfLifeDays", shelfLifeDays,
+                "warehouseCode", "WH-CENTRAL");
+        String aggregateId = R.str(wo, "workOrderNo") != null
+                ? R.str(wo, "workOrderNo") : String.valueOf(id);
+        Long aggregateVersion = R.lng(wo, "version");
+        outbox.publish("WORK_ORDER_COMPLETED", aggregateId, aggregateVersion, R.of(
                 "workOrderId", id, "workOrderNo", R.str(wo, "workOrderNo"),
                 "productCode", R.str(wo, "productCode"), "productName", R.str(wo, "productName"),
+                "skuCode", R.str(wo, "productCode"), "materialCode", R.str(wo, "productCode"),
                 "batchNo", R.str(wo, "batchNo"), "quantity", good.toPlainString(),
+                "qty", good,
                 "goodQty", good, "defectQty", defect, "lossQty", loss,
                 "unit", R.str(wo, "unit"), "productionDate", R.str(wo, "productionDate"),
-                "expiryDate", R.str(wo, "expiryDate"),
-                "warehouseCode", "WH-CENTRAL", "standardCost", R.bd0(wo, "standardCost"),
+                "expiryDate", R.str(wo, "expiryDate"), "shelfLifeDays", shelfLifeDays,
+                "warehouseCode", "WH-CENTRAL", "warehouse", "WH-CENTRAL",
+                "items", Collections.singletonList(inboundItem),
+                "standardCost", R.bd0(wo, "standardCost"),
                 // actualUnitCost 为 ERP 入库批次成本口径（总成本/良品量），actualCost 保留总成本对照
                 "actualUnitCost", good.signum() > 0
                         ? costs[3].divide(good, 6, java.math.RoundingMode.HALF_UP).toPlainString() : "0",
                 "actualCost", costs[3], "operator", CurrentUser.get().getUsername()));
-        outbox.publish("MATERIAL_CONSUMED", String.valueOf(id), R.of(
-                "workOrderId", id, "batchNo", R.str(wo, "batchNo"), "items", consumed,
+        outbox.publish("MATERIAL_CONSUMED", aggregateId, aggregateVersion, R.of(
+                "workOrderId", id, "workOrderNo", R.str(wo, "workOrderNo"),
+                "batchNo", R.str(wo, "batchNo"), "items", consumed,
                 "materialCost", costs[0]));
         return detail(id);
+    }
+    /** 保质期天数：效期-生产日；日期缺失/解析失败回落工艺保质期，再缺省 7 天。 */
+    private long shelfLifeDays(Map<String, Object> wo) {
+        try {
+            java.time.LocalDate production = java.time.LocalDate.parse(R.str(wo, "productionDate"));
+            java.time.LocalDate expiry = java.time.LocalDate.parse(R.str(wo, "expiryDate"));
+            long days = java.time.temporal.ChronoUnit.DAYS.between(production, expiry);
+            if (days > 0) return days;
+        } catch (RuntimeException ignored) {
+            // 日期不全时走工艺口径，不阻断完工事件
+        }
+        return 7L;
     }
     Map<String, Object> must(long id) {
         Map<String, Object> wo = mapper.workOrderById(id);

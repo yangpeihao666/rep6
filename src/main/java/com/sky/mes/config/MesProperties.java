@@ -37,6 +37,8 @@ public class MesProperties {
         private String recipeTopic = "recipe-events";
         private String requisitionTopic = "requisition-events";
         private String productionTopic = "production-events";
+        /** Outbox 发布每批条数（发布器内封顶 100）。 */
+        private int publisherBatchSize = 50;
     }
     @Data public static class Cost {
         /** 人工费率 元/小时。 */
