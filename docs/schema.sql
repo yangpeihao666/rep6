@@ -121,7 +121,7 @@ CREATE TABLE mes_demand (
     store_code VARCHAR2(128),
     store_name VARCHAR2(128),
     demand_date DATE,
-    source_event_id NUMBER(19),
+    source_event_id VARCHAR2(128),
     status VARCHAR2(128),
     CONSTRAINT pk_mes_demand PRIMARY KEY (id)
 );
@@ -307,10 +307,10 @@ CREATE TABLE mes_ccp_alarm (
 COMMENT ON TABLE mes_ccp_alarm IS 'CCP超限报警';
 CREATE TABLE mes_outbox (
     id NUMBER(19) NOT NULL,
-    event_id NUMBER(19),
+    event_id VARCHAR2(128),
     topic VARCHAR2(128),
     event_type VARCHAR2(128),
-    aggregate_id NUMBER(19),
+    aggregate_id VARCHAR2(128),
     payload_json VARCHAR2(4000),
     status VARCHAR2(128),
     attempts NUMBER(18,4),
@@ -322,7 +322,7 @@ CREATE TABLE mes_outbox (
 COMMENT ON TABLE mes_outbox IS '生产事件Outbox';
 CREATE TABLE mes_event_log (
     id NUMBER(19) NOT NULL,
-    event_id NUMBER(19),
+    event_id VARCHAR2(128),
     topic VARCHAR2(128),
     event_type VARCHAR2(128),
     payload_json VARCHAR2(4000),
@@ -334,7 +334,7 @@ CREATE TABLE mes_event_log (
 COMMENT ON TABLE mes_event_log IS '入站事件幂等日志';
 CREATE TABLE mes_exception (
     id NUMBER(19) NOT NULL,
-    event_id NUMBER(19),
+    event_id VARCHAR2(128),
     topic VARCHAR2(128),
     event_type VARCHAR2(128),
     payload_json VARCHAR2(4000),

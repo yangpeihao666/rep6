@@ -153,6 +153,12 @@ public class WorkOrderService {
     public Map<String, Object> submitQuality(long id) {
         Map<String, Object> wo = must(id);
         MesDomain.requireTransition(R.str(wo, "status"), MesDomain.QUALITY_CHECK);
+        // 有工序的工单必须全部报工完成才能送检，CCP 未纠正不得绕过
+        for (Map<String, Object> op : mapper.operationsByWorkOrder(id)) {
+            if (!"COMPLETED".equals(R.str(op, "status"))) {
+                throw new BizException("工序未全部完成，不能送检：" + R.str(op, "name"));
+            }
+        }
         cas(wo, MesDomain.QUALITY_CHECK, null);
         mapper.insertQuality(R.of("id", mapper.nextId(), "workOrderId", id,
                 "batchNo", R.str(wo, "batchNo"), "status", "PENDING",

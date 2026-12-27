@@ -149,6 +149,13 @@ class MesServiceTest {
         workOrders.release(woId);
         workOrders.feeding(woId, R.of("itemCode", "ING-OIL", "standardQty", 10, "actualQty", 10, "unitCost", 9));
         workOrders.startProcessing(woId);
+        // 工序全部完成才能送检（CCP 炒制 90 度）
+        @SuppressWarnings("unchecked") List<Map<String, Object>> ops2 =
+                (List<Map<String, Object>>) workOrders.detail(woId).get("operations");
+        for (Map<String, Object> op : ops2) {
+            workOrders.operationStart(woId, R.lng(op, "id"), R.of("operatorName", "张三"));
+            workOrders.operationComplete(woId, R.lng(op, "id"), R.of("operatorName", "张三", "ccpValue", 90));
+        }
         workOrders.submitQuality(woId);
         Map<String, Object> q = quality.list().get(0);
         // FAIL 不给处置被拒；REWORK 回加工中并发 QUALITY_FAILED
